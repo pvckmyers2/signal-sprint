@@ -1,0 +1,363 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --navy: #070b1c;
+  --panel: #0c1228;
+  --cyan: #52f4ff;
+  --muted: #8290b5;
+  --magenta: #ff45cb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--navy);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% 43%, rgba(32, 54, 111, 0.23), transparent 56%),
+    var(--navy);
+  color: #eef4ff;
+}
+
+button,
+a {
+  color: inherit;
+}
+
+.game-shell {
+  width: min(100% - 40px, 1080px);
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: max(22px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar,
+.wordmark,
+.hud {
+  display: flex;
+  align-items: center;
+}
+
+.topbar {
+  justify-content: space-between;
+  min-height: 39px;
+  margin-bottom: clamp(18px, 4vh, 38px);
+}
+
+.wordmark {
+  gap: 10px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.wordmark-mark {
+  color: var(--cyan);
+  font-size: 21px;
+  filter: drop-shadow(0 0 8px rgba(82, 244, 255, 0.72));
+}
+
+.wordmark-accent {
+  color: var(--cyan);
+}
+
+.topbar-note,
+.footer-note,
+.below-note {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.topbar-note {
+  margin: 0;
+}
+
+.game-card {
+  overflow: hidden;
+  border: 1px solid rgba(126, 158, 219, 0.18);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(14, 21, 46, 0.97), rgba(8, 13, 30, 0.98));
+  box-shadow: 0 26px 90px rgba(0, 0, 0, 0.34), 0 0 50px rgba(29, 100, 160, 0.08);
+}
+
+.hud {
+  min-height: 80px;
+  justify-content: space-between;
+  padding: 18px clamp(18px, 4vw, 40px) 14px;
+}
+
+.hud-stat {
+  display: flex;
+  min-width: 92px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-stat-combo {
+  align-items: center;
+}
+
+.hud-stat-time {
+  align-items: flex-end;
+}
+
+.hud-label {
+  color: #7583a7;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.hud-value {
+  color: #f3f6ff;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(17px, 2.6vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.combo-value {
+  color: var(--cyan);
+  text-shadow: 0 0 16px rgba(82, 244, 255, 0.34);
+}
+
+.timer-track {
+  height: 3px;
+  margin: 0 clamp(18px, 4vw, 40px) 2px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(99, 126, 174, 0.16);
+}
+
+.timer-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #39d9fa, #59ffd1);
+  box-shadow: 0 0 14px rgba(82, 244, 255, 0.72);
+  transition: background-color 160ms linear;
+}
+
+.playfield {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 57vh, 590px);
+  min-height: 340px;
+  overflow: hidden;
+  background: #080d20;
+  isolation: isolate;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.screen {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: linear-gradient(90deg, rgba(5, 9, 24, 0.12), rgba(5, 9, 24, 0.57) 50%, rgba(5, 9, 24, 0.2));
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+.screen.is-hidden {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.screen-panel {
+  width: min(100%, 480px);
+  padding: 25px 22px 22px;
+  border: 1px solid rgba(100, 190, 233, 0.14);
+  border-radius: 16px;
+  background: rgba(7, 12, 31, 0.82);
+  box-shadow: 0 16px 70px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(7px);
+}
+
+.eyebrow {
+  margin: 0 0 11px;
+  color: var(--cyan);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+}
+
+.screen h1 {
+  margin: 0;
+  font-size: clamp(34px, 7vw, 61px);
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  text-shadow: 0 0 38px rgba(65, 228, 255, 0.19);
+}
+
+.screen-copy {
+  margin: 15px 0 0;
+  color: #a7b3d2;
+  font-size: clamp(12px, 2vw, 14px);
+  line-height: 1.6;
+}
+
+.screen-prompt {
+  display: inline-block;
+  margin: 24px 0 0;
+  padding: 12px 21px;
+  border: 1px solid rgba(82, 244, 255, 0.49);
+  border-radius: 999px;
+  background: rgba(82, 244, 255, 0.08);
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  box-shadow: 0 0 24px rgba(82, 244, 255, 0.12), inset 0 0 18px rgba(82, 244, 255, 0.04);
+}
+
+.screen-hint {
+  margin: 13px 0 0;
+  color: #7d89a9;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.below-note {
+  margin: 15px 0 17px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.below-note span {
+  padding-right: 5px;
+  color: var(--magenta);
+}
+
+.footer-note {
+  margin: auto 0 0;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+@media (max-width: 600px) {
+  .game-shell {
+    width: min(100% - 22px, 1080px);
+    padding-top: max(13px, env(safe-area-inset-top));
+  }
+
+  .topbar {
+    min-height: 32px;
+    margin-bottom: 16px;
+  }
+
+  .wordmark {
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .wordmark-mark {
+    font-size: 17px;
+  }
+
+  .topbar-note {
+    max-width: 130px;
+    font-size: 10px;
+    text-align: right;
+  }
+
+  .game-card {
+    border-radius: 14px;
+  }
+
+  .hud {
+    min-height: 68px;
+    padding: 13px 17px 11px;
+  }
+
+  .hud-stat {
+    min-width: 70px;
+  }
+
+  .hud-label {
+    font-size: 8px;
+  }
+
+  .playfield {
+    height: clamp(340px, 57svh, 590px);
+  }
+
+  .screen-panel {
+    padding: 22px 14px 19px;
+  }
+
+  .below-note {
+    margin-top: 12px;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .game-shell {
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+
+  .topbar {
+    min-height: 26px;
+    margin-bottom: 8px;
+  }
+
+  .hud {
+    min-height: 54px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .playfield {
+    height: 62vh;
+    min-height: 260px;
+  }
+
+  .below-note {
+    margin: 8px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
